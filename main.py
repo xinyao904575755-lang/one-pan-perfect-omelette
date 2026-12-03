@@ -28,7 +28,16 @@ assert RECIPE.strip(), "recipe must not be only white space"
 
 def main() -> int:
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
+    # Fail loudly with a clear message if the output directory cannot be
+    # created or written to, instead of dying on a raw traceback later.
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+    except OSError as e:
+        print(f"ERROR: cannot create output dir {out_dir}: {e}", file=sys.stderr)
+        return 1
+    if not os.access(out_dir, os.W_OK):
+        print(f"ERROR: output dir {out_dir} is not writable", file=sys.stderr)
+        return 1
     out_path = os.path.join(out_dir, "entry.txt")
     # Write exactly RECIPE with no trailing newline, so the gated
     # character count stays at len(RECIPE) (976).
