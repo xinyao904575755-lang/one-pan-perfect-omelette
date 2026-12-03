@@ -34,6 +34,17 @@ def main() -> int:
     # character count stays at len(RECIPE) (976).
     with open(out_path, "w", encoding="utf-8", newline="") as f:
         f.write(RECIPE)
+    # Read back and verify the written file matches RECIPE exactly;
+    # a truncated or altered write must fail loudly, not silently pass.
+    with open(out_path, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != RECIPE:
+        print(
+            f"ERROR: read-back mismatch in {out_path}: "
+            f"wrote {len(RECIPE)} chars, read back {len(written)}",
+            file=sys.stderr,
+        )
+        return 1
     print(f"Wrote {len(RECIPE)} characters to {out_path}")
     return 0
 
